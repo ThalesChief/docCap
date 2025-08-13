@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Truf - Captura de Documentos</title>
+    
+    <!-- Android WebView CSP - Allow asset loading -->
+    <meta http-equiv="Content-Security-Policy" 
+          content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://appassets.androidplatform.net data: blob:; 
+                  script-src 'self' 'unsafe-inline' 'unsafe-eval' https://appassets.androidplatform.net; 
+                  worker-src 'self' blob:;
+                  style-src 'self' 'unsafe-inline' https://appassets.androidplatform.net;
+                  img-src 'self' data: blob: https://appassets.androidplatform.net;
+                  media-src 'self' https://appassets.androidplatform.net;
+                  connect-src 'self' https://appassets.androidplatform.net blob:;
+                  font-src 'self' https://appassets.androidplatform.net data:;
+                  frame-src 'self';
+                  object-src 'none';
+                  base-uri 'self';">
+    
+    <!-- Android-Optimized Cache Control -->
+    <meta http-equiv="Cache-control" content="max-age=0"/>
+    <meta http-equiv="Pragma" content="no-cache"/>
+    
+    <!-- PERFORMANCE OPTIMIZATIONS: Critical Resource Preloading -->
+    <link rel="preload" href="./detect/demostration-simd.wasm" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="./flow/flowdoc_bg.wasm" as="fetch" crossorigin="anonymous">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .camera-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #camera-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        #canvas-overlay {
+            width: 100%;
+            height: 100%;
+        }
+
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .status-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            z-index: 20;
+            font-size: 0.9em;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📄 Captura de Documentos</h1>
+    </div>
+
+    <div class="camera-container">
+        <video id="camera-video" autoplay muted playsinline></video>
+        <div class="camera-overlay">
+            <canvas id="canvas-overlay"></canvas>
+        </div>
+        
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-text">Carregando sistema de captura...</div>
+            <div class="spinner"></div>
+        </div>
+        
+        <div id="status-bar" class="status-bar hidden">
+            Status: Inicializando...
+        </div>
+        
+        <div id="instructions" class="instructions">
+            <p>📋 Posicione o documento dentro da área visível da câmera</p>
+            <p>🔍 O sistema detectará automaticamente quando estiver alinhado</p>
+        </div>
+    </div>
+
+    <!-- Load configuration first -->
+    <script src="./config.js"></script>
+    
+    <!-- Load communication module -->
+    <script src="./communication.js"></script>
+    
+    <!-- Load utilities -->
+    <script src="./utils.js"></script>
+    
+    <!-- Load main processing script -->
+    <script src="./run.js"></script>
+    
+    <!-- Load flow document module -->
+    <script src="./flowdoc.js"></script>
+
+    <script>
+        console.log('🚀 [TrufSDK] Standalone Document Capture initialized');
+        
+        // Wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 [TrufSDK] DOM ready, starting capture system...');
+            
+            // Hide loading screen after scripts load
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                if (loadingScreen && typeof startDocumentCapture === 'function') {
+                    loadingScreen.classList.add('hidden');
+                    startDocumentCapture();
+                } else {
+                    console.error('❌ [TrufSDK] Document capture function not available');
+                }
+            }, 2000);
+        });
+        
+        // Show status updates
+        function updateStatus(message) {
+            const statusBar = document.getElementById('status-bar');
+            if (statusBar) {
+                statusBar.textContent = message;
+                statusBar.classList.remove('hidden');
+            }
+        }
+        
+        // Show/hide instructions
+        function showInstructions(show = true) {
+            const instructions = document.getElementById('instructions');
+            if (instructions) {
+                if (show) {
+                    instructions.classList.remove('hidden');
+                } else {
+                    instructions.classList.add('hidden');
+                }
+            }
+        }
+    </script>
+</body>
+</html> 

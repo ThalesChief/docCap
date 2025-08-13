@@ -1,0 +1,719 @@
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-Regular.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-Regular.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-Regular.otf") format("woff");
+  font-weight: 400; /* Peso da fonte Regular */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-RegularSlanted.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-RegularSlanted.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-RegularSlanted.otf") format("woff");
+  font-weight: 400; /* Peso da fonte Regular */
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-Black.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-Black.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-Black.otf") format("woff");
+  font-weight: 900; /* Peso da fonte Regular */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-BlackSlanted.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-BlackSlanted.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-BlackSlanted.otf") format("woff");
+  font-weight: 900; /* Peso da fonte Regular */
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-Bold.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-Bold.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-Bold.otf") format("woff");
+  font-weight: 700; /* Peso da fonte Regular */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-BoldSlanted.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-BoldSlanted.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-BoldSlanted.otf") format("woff");
+  font-weight: 700; /* Peso da fonte Regular */
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-Ultrabold.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-Ultrabold.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-Ultrabold.otf") format("woff");
+  font-weight: 800; /* Peso da fonte Regular */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-UltraboldSlanted.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-UltraboldSlanted.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-UltraboldSlanted.otf") format("woff");
+  font-weight: 800; /* Peso da fonte Regular */
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-Ultralight.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-Ultralight.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-Ultralight.otf") format("woff");
+  font-weight: 200; /* Peso da fonte Regular */
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "PPTelegraf";
+  src: url("fonte/woff2/PPTelegraf-UltralightSlanted.woff2") format("woff2"),
+    url("fonte/woff/PPTelegraf-UltralightSlanted.woff") format("woff"),
+    url("fonte/otf/PPTelegraf-UltralightSlanted.otf") format("woff");
+  font-weight: 200; /* Peso da fonte Regular */
+  font-style: italic;
+}
+
+/* variables color */
+:root {
+  --primary-color: #5ce667;
+  --secondary-color: #009973;
+  --white-color: #f2efe8;
+  --error-color: #ff3341;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Base styles */
+body {
+  font-family: "PPTelegraf", "-apple-system", "Helvetica Neue", Helvetica, Arial,
+    sans-serif;
+  margin: 0;
+    background-color: #1b3022;
+  color: #3d3d3d;
+}
+
+/* Layout */
+.Liveness {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* Fallback for browsers that do not support custom properties */
+  height: calc(var(--vh, 1vh) * 100);
+    background-color: #1b3022;
+}
+
+.flexBox {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  width: 70vh;
+  height: calc(var(--vh, 1vh) * 100);
+  max-height: calc(var(--vh, 1vh) * 100);
+  max-width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+}
+
+.flexBox.documentDetected {
+  border-color: green;
+}
+
+.video-container {
+    position: relative;
+}
+
+/* Video styles */
+.videoView {
+  /* height: 100%; */
+  text-align: center;
+  display: flex;
+  justify-content: center;
+    background: #1b3022;
+}
+
+@media screen and (max-width: 767px) {
+  .videoView {
+    height: 100%;
+  }
+}
+
+video {
+  object-fit: cover;
+  /*transform: rotateY(180deg);*/
+  visibility: hidden; /* Oculta o vídeo até estar pronto */
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out; /* Suaviza a transição */
+}
+
+.output_canvas {
+  opacity: 0;
+  /*transform: rotateY(180deg);*/
+}
+
+/* Animation styles */
+.animateBox {
+  position: absolute;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+  justify-content: center;
+  align-items: center;
+}
+
+.animateShape {
+  position: absolute;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transform: translate(0, 0);
+}
+
+.animateShape.drawPos2 {
+  transform: translate(33%, 0);
+}
+
+.animateShape.drawPos3 {
+  transform: translate(66%, 0);
+}
+
+.animateShape.drawPos4 {
+  transform: translate(0, 33%);
+}
+
+.animateShape.drawPos5 {
+  transform: translate(33%, 33%);
+}
+
+.animateShape.drawPos6 {
+  transform: translate(66%, 33%);
+}
+
+.animateShape.drawPos7 {
+  transform: translate(0, 66%);
+}
+
+.animateShape.drawPos8 {
+  transform: translate(33%, 66%);
+}
+
+.animateShape.drawPos9 {
+  transform: translate(66%, 66%);
+}
+
+.liveness-image {
+  background-image: url("UI/Images/cruz n.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top left;
+  position: absolute;
+  width: 16%;
+  padding-top: 16%;
+  z-index: 99;
+  opacity: 1;
+  transition: opacity 0.5s, transform 0.5s;
+  box-shadow: 0 0 7px rgba(0, 0, 0, 0.2);
+}
+
+.vanish {
+  transform: scale(1.5);
+  opacity: 0;
+}
+
+/* creating a blue backghround */
+
+.blue-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 1;
+  width: 100%;
+  height: 100%;
+  background-color: #00000000; /* Deep dark blue color */
+  opacity: 0;
+  transition: opacity 0.5s linear;
+}
+
+.blue-background::before {
+  content: "";
+  position: absolute;
+  top: 0%; /* Adjust the top position to match the padding */
+  left: 0%; /* Adjust the left position to match the padding */
+  right: 0%; /* Adjust the right position to match the padding */
+  bottom: 0%; /* Adjust the bottom position to match the padding */
+
+  /* border: 2vh solid white;*/
+}
+
+.blue-background.visible {
+  opacity: 1;
+}
+
+/* Grid styling */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 0px;
+  width: 100%;
+  height: 100%;
+  background-color: #1d1d1d; /* Deep dark blue color */
+}
+
+.grid-item {
+  width: 100%;
+  height: 100%;
+  background-color: #1d1d1d; /* Darker blue color for grid items */
+  content-visibility: auto;
+}
+
+.retanguloBranco {
+  width: 100%;
+  height: 40%;
+  position: absolute;
+  transition: opacity 0.5s ease;
+  background-color: transparent;
+  opacity: 0; /* Initially hidden */
+}
+
+.retanguloBranco.top,
+.retanguloBranco.mid,
+.retanguloBranco.bot {
+  opacity: 1; /* Fully visible when class is added */
+}
+
+.retanguloBranco.top {
+  top: 0%;
+}
+
+.retanguloBranco.mid {
+  top: 30%;
+}
+
+.retanguloBranco.bot {
+  top: 60%;
+}
+
+.retanguloBranco.fade-in {
+  opacity: 1; /* Triggering the fade-in effect */
+}
+
+.retanguloBranco.fade-out {
+  opacity: 0; /* Triggering the fade-out effect */
+}
+
+/* Icon styles */
+.A42Icon {
+  width: 20%;
+  height: 10vw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: absolute;
+  bottom: 1.5%;
+  right: 2.5%;
+}
+
+/* Utility classes */
+.invisible {
+  opacity: 0;
+  display: none;
+}
+
+.verify-animation-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.animation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.animation.visible {
+  opacity: 1;
+}
+
+/* Message box styles */
+.message-container {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: none;
+  z-index: 1000;
+  pointer-events: none;
+  text-align: center;
+}
+
+.message-box,
+.message-box-validating {
+  color: white;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 75px;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  max-width: 100%;
+  margin: 0 auto;
+  text-shadow: -1px 2px 0px rgb(0 0 0);
+  animation: rainbow-shift 10s linear infinite;
+}
+
+.message-box.visible {
+  opacity: 0.8;
+}
+
+.message-box-validating.visible {
+  opacity: 0.8;
+}
+
+/* css markGuide */
+
+@media screen and (max-width: 767px) {
+  .mark-guide {
+    width: 70%;
+  }
+}
+
+.mark-guide {
+    width: 100%;
+    height: 100%;
+  position: absolute;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    transition: height 0.5s ease, width 0.5s ease;
+}
+
+.mark-guide .top-left {
+  position: absolute;
+  z-index: 99999;
+  top: 0;
+  left: 0;
+}
+
+.mark-guide .top-right {
+  position: absolute;
+  z-index: 99999;
+  top: 0;
+  right: 0;
+}
+
+.mark-guide .bottom-left {
+  position: absolute;
+  z-index: 99999;
+  bottom: 0;
+  left: 0;
+}
+
+.mark-guide .bottom-right {
+  position: absolute;
+  z-index: 99999;
+  bottom: 0;
+  right: 0;
+}
+
+.mark-guide svg {
+  fill: var(--error-color);
+  z-index: 1;
+  transition: fill 0.3s ease, width 0.5s ease;
+}
+
+/* .flexBox.documentDetected .mark-guide {
+  width: 90%;
+  height: 90%;
+} */
+
+.flexBox.documentDetected .mark-guide svg {
+  fill: var(--primary-color);
+}
+
+/* Validade picture */
+.validatePicture {
+  top: 0;
+  position: absolute;
+  z-index: 99999;
+  width: 100%;
+  height: 100%;
+  background-color: #1b3022;
+  animation: fadeIn 1s ease-in forwards;
+}
+
+.validatePicture img {
+  width: 90%;
+  border: 4px solid var(--primary-color);
+}
+
+.validatePicture .btn-capture {
+  font-size: 20px; /* Um pouco menor para parecer um rótulo */
+  color: #1b3022; /* Um tom escuro da paleta para bom contraste */
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999999;
+  background: rgba(
+      92,
+      230,
+      103,
+      0.7
+  ); /* Fundo translúcido com o verde mais claro */
+  padding: 8px 15px;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #009973; /* Um tom mais escuro para dar definição */
+  font-family: "PPTelegraf";
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: default; /* Removendo interação de botão */
+  font-weight: 500;
+}
+
+.validatePicture .center-container {
+  flex-direction: column;
+}
+
+#canvasCapture {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.validatePicture .buttonContainer {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  /* margin-top: 30px; */
+  position: fixed;
+  bottom: 30px;
+  z-index: 9999999;
+  /* gap: 20px; */
+  padding: 0 20px;
+}
+
+/* Buttons */
+
+.button {
+  width: 160px;
+  height: 55px;
+  font-size: 22px;
+  background: var(--secondary-color);
+  color: var(--white-color);
+  border: none;
+  position: relative;
+  border-radius: 50px;
+  /* padding: 9px 30px; */
+  cursor: pointer;
+  font-family: "PPTelegraf";
+  animation: fadeIn 1s ease-in-out forwards;
+}
+
+.button.error {
+  background: var(--error-color);
+}
+
+/* Loading Request */
+.loadingRequest {
+  position: absolute;
+  z-index: 99999;
+  width: 100%;
+  background-color: #2b4b60;
+  animation: fadeIn 1s ease-in forwards;
+}
+
+.loadingRequest img {
+    width: 70%;
+  max-width: 500px;
+}
+
+.textHelpRequest {
+  font-size: 38px;
+  display: flex;
+  width: 100%;
+  position: absolute;
+  bottom: 10%;
+  z-index: 1;
+  justify-content: center;
+  align-items: center;
+  color: var(--white-color);
+}
+
+/* countdown animation */
+
+.frameCapture {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0;
+  animation: flash 0.5s ease-out forwards;
+}
+
+#countdown {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+    font-size: 120px;
+  color: white;
+    z-index: 1000;
+    font-family: "PPTelegraf", sans-serif;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#countdown.active {
+    opacity: 1;
+}
+
+@keyframes fade-in-out {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+}
+
+#countdown.animate {
+    animation: fade-in-out 1s ease-in-out forwards;
+}
+/* truf flag */
+.trufFlag {
+  opacity: 0.5;
+  display: none;
+  width: 100%;
+  position: absolute;
+  bottom: 10px;
+  z-index: 1;
+  justify-content: center;
+  align-items: center;
+  color: var(--white-color);
+}
+
+.trufFlag.top {
+  top: 11%;
+  bottom: auto;
+  opacity: 1;
+}
+
+@media screen and (max-width: 600px) {
+  .trufFlag.top {
+    top: calc(env(safe-area-inset-top, 20px) + 40px);
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .validatePicture .btn-capture {
+    top: calc(env(safe-area-inset-top, 20px) + 130px);
+  }
+}
+
+.trufFlag.invisible {
+  opacity: 0;
+}
+
+.trufFlag span {
+  margin-right: 5px;
+  font-size: 14px;
+  padding-top: 10px;
+}
+
+/* bg overlay */
+.bgOverlay {
+  display: none;
+  width: 100%;
+  background: #000000;
+  position: absolute;
+  z-index: 1;
+  height: 100%;
+  opacity: 0.9;
+}
+
+.bgOverlay.visible {
+  display: block;
+}
+
+/* Media queries */
+@media (min-width: 768px) {
+  .flexBox {
+    align-items: center;
+    max-height: 100%;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Mobile-specific styles */
+@media screen and (max-width: 767px) {
+  .message-box {
+    font-size: 60px; /* Smaller font size for mobile */
+  }
+
+  .flexBox {
+    width: 100%; /* Full width on mobile */
+    height: 100vh;
+    border-width: 4vw;
+    max-height: 100%; /* Allow full height on mobile */
+  }
+}
+
+/* Small mobile devices */
+@media screen and (max-width: 320px) {
+  .message-container {
+    top: 20vh; /* Further adjust for very small screens */
+  }
+
+  .message-box {
+    font-size: 6vw; /* Even smaller font for very small screens */
+    padding: 6px 12px;
+    max-width: 90%;
+  }
+}

@@ -1,0 +1,43 @@
+<svg id="enNI5bKkBH71" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 350 350" shape-rendering="geometricPrecision" text-rendering="geometricPrecision"
+     project-id="15c1d40098dc4a3da6de8d7dffb15024" export-id="a4ad30b859264253a8a3a241362c7838"
+     cached="false">
+    <style><![CDATA[
+    #enNI5bKkBH75_tr {animation: enNI5bKkBH75_tr__tr 2000ms linear infinite normal forwards}@keyframes enNI5bKkBH75_tr__tr { 0% {transform: translate(172.484497px,174.5px) rotate(0deg)} 16.666667% {transform: translate(172.484497px,174.5px) rotate(15deg)} 33.333333% {transform: translate(172.484497px,174.5px) rotate(30deg)} 50% {transform: translate(172.484497px,174.5px) rotate(45deg)} 66.666667% {transform: translate(172.484497px,174.5px) rotate(60deg)} 83.333333% {transform: translate(172.484497px,174.5px) rotate(75deg)} 100% {transform: translate(172.484497px,174.5px) rotate(90deg)}} #enNI5bKkBH716_tr {animation: enNI5bKkBH716_tr__tr 2000ms linear infinite normal forwards}@keyframes enNI5bKkBH716_tr__tr { 0% {transform: translate(135.33781px,207.03926px) rotate(720deg);animation-timing-function: cubic-bezier(0.415,0.08,0.115,0.955)} 100% {transform: translate(135.33781px,207.03926px) rotate(532.987013deg)}} #enNI5bKkBH716 {animation: enNI5bKkBH716_f_p 2000ms linear infinite normal forwards}@keyframes enNI5bKkBH716_f_p { 0% {fill: #d2dbed} 100% {fill: #d2dbed}} #enNI5bKkBH717_tr {animation: enNI5bKkBH717_tr__tr 2000ms linear infinite normal forwards}@keyframes enNI5bKkBH717_tr__tr { 0% {transform: translate(11.12px,29.9px) rotate(-720deg);animation-timing-function: cubic-bezier(0.415,0.08,0.115,0.955)} 100% {transform: translate(11.12px,29.9px) rotate(-532.987013deg)}}
+    ]]></style>
+    <defs>
+        <linearGradient id="enNI5bKkBH710-fill" x1="0.5" y1="0" x2="0.5" y2="1" spreadMethod="pad"
+                        gradientUnits="objectBoundingBox" gradientTransform="translate(0 0)">
+            <stop id="enNI5bKkBH710-fill-0" offset="0%" stop-color="rgba(255,255,255,0)" />
+            <stop id="enNI5bKkBH710-fill-1" offset="100%" stop-color="#010022" />
+        </linearGradient>
+    </defs>
+    <path
+            d="M162.103,76.5785v-17.2455c-19.053,0-34.491,15.4383-34.491,34.491h-12.926v17.245h12.926v45.335h17.245v-45.335h12.927v-17.245h-12.927v-15.7753c0-.827.674-1.5009,1.501-1.5009h15.776l-.031.0307Z"
+            transform="translate(58 60)" fill="#98d9c8" />
+    <path
+            d="M92.5099,140.2c-.6126-.613-.9191-1.838-.9191-3.645v-25.485h-17.2455v-17.2458h-12.9264v17.2458h12.9264v25.087c0,6.004,1.8684,10.905,5.6054,14.642s8.7914,5.605,15.1628,5.605h13.8455v-15.285h-12.5593c-1.991,0-3.3079-.306-3.9205-.919h.0307Z"
+            transform="translate(58 60)" fill="#98d9c8" />
+    <path
+            d="M108.834,111.069v-17.245h-15.7751c-.8271,0-1.5009-.6739-1.5009-1.5009v-15.7752h-17.2455c0,19.0527,15.4382,34.4911,34.4905,34.4911l.031.03Z"
+            transform="translate(58 60)" fill="#98d9c8" />
+    <g id="enNI5bKkBH75_tr" transform="translate(172.484497,174.5) rotate(0)">
+        <g transform="translate(-172.484497,-174.5)">
+            <path
+                    d="M32.7145,35.4099c0-1.4703,1.1946-2.6956,2.6956-2.6956h30.0185v-32.7143C29.2836,0,0,29.2836,0,65.4286h32.7145v-30.0187Z"
+                    transform="translate(58 60)" fill="#5ce667" />
+            <path
+                    d="M196.255,35.4099v30.0187h32.714C228.969,29.2836,199.685,0,163.54,0v32.7143h30.019c1.47,0,2.696,1.1946,2.696,2.6956Z"
+                    transform="translate(58 60)" fill="#5ce667" />
+            <path
+                    d="M196.255,193.59c0,1.471-1.195,2.696-2.696,2.696h-30.019v32.714c36.145,0,65.429-29.284,65.429-65.429h-32.714v30.019Z"
+                    transform="translate(58 60)" fill="#5ce667" />
+            <path
+                    d="M32.7145,193.59v-30.019h-32.7145C0,199.716,29.2836,229,65.4286,229v-32.714h-30.0185c-1.4703,0-2.6956-1.195-2.6956-2.696Z"
+                    transform="translate(58 60)" fill="#5ce667" />
+        </g>
+    </g>
+
+
+</svg>
+    

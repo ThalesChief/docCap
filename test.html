@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico" />
+    <meta charset="utf-8" />
+    <meta http-equiv="Cache-control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>TRUF - Spekter - Document Capture - TEST MODE</title>
+    
+    <!-- Test Mode Styling -->
+    <style>
+        /* Test Panel Styling */
+        #testPanel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-y: auto;
+            z-index: 10000;
+            padding: 10px;
+            box-sizing: border-box;
+            border-left: 2px solid #00ff00;
+        }
+        
+        #testPanel h3 {
+            color: #00ff00;
+            margin: 0 0 10px 0;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 5px;
+        }
+        
+        .test-section {
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-ok { background-color: #00ff00; }
+        .status-error { background-color: #ff0000; }
+        .status-pending { background-color: #ffff00; }
+        
+        .test-button {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+        
+        .test-button:hover {
+            background: #555;
+        }
+        
+        #logOutput {
+            background: #111;
+            color: #0f0;
+            padding: 5px;
+            font-size: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #333;
+            font-family: monospace;
+        }
+        
+        .main-content {
+            margin-right: 350px;
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            #testPanel {
+                width: 100%;
+                height: 40vh;
+                top: auto;
+                bottom: 0;
+                right: 0;
+            }
+            .main-content {
+                margin-right: 0;
+                margin-bottom: 40vh;
+            }
+        }
+    </style>
+    
+    <script type="module">
+        // Enhanced configuration with test mode flags
+        window.config = {
+            testMode: true, // Enable test mode
+            messages: {
+                notDocumentDetected: "Apresente um documento válido",
+                centerDocument: "Centralize o documento na tela",
+                captureAnotherFace: "Capture a outra face do documento",
+                zoomInDocument: "Aproxime o documento",
+                zoomOutDocument: "Afaste o documento"
+            },
+            timers: {
+                messageDuration: 5000
+            },
+            audioPaths: {
+                starting: "./audios/iniciando_captura.mp3",
+                zoomInDocument: "./audios/aproxime_doc_tela.mp3",
+                zoomOutDocument: "./audios/afaste_documento.mp3",
+                centerDocument: "./audios/centralize_doc_imagem.mp3",
+                useValidDocument: "./audios/use_doc_valido.mp3",
+                captureAnotherFace: "./audios/mostre_outra_face.mp3",
+                analyzing: "./audios/analisando.mp3"
+            },
+            mapTextDoc: {
+                "cnhfront": "CNH - Frente",
+                "cnhback": "CNH - Verso",
+                "rgfront": "RG - Frente",
+                "rgback": "RG - Verso",
+                "dnifront": "DNI - Frente",
+                "dniback": "DNI - Verso",
+                "cinfront": "CIN - Frente",
+                "cinback": "CIN - Verso",
+                "cin": "CIN - Completo",
+                "cnh": "CNH - Completo",
+                "rg": "RG - Completo",
+                "dni": "DNI Completo"
+            }
+        };
+
+        console.log("TEST MODE: Standalone config loaded:", window.config);
+        window.dispatchEvent(new Event('configLoaded'));
+        
+        // Test logging system
+        window.testLog = [];
+        window.originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn
+        };
+        
+        function addTestLog(level, message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${level.toUpperCase()}: ${message}`;
+            window.testLog.push(logEntry);
+            
+            const logOutput = document.getElementById('logOutput');
+            if (logOutput) {
+                logOutput.textContent = window.testLog.slice(-20).join('\n'); // Keep last 20 logs
+                logOutput.scrollTop = logOutput.scrollHeight;
+            }
+        }
+        
+        // Override console methods for test logging
+        console.log = function(...args) {
+            window.originalConsole.log.apply(console, args);
+            addTestLog('info', args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            window.originalConsole.error.apply(console, args);
+            addTestLog('error', args.join(' '));
+        };
+        
+        console.warn = function(...args) {
+            window.originalConsole.warn.apply(console, args);
+            addTestLog('warn', args.join(' '));
+        };
+    </script>
+    
+    <link href="./css/style.css" rel="stylesheet" />
+    <script src="./detect/wasm-features-detect.js"></script>
+    <script>
+        var Module = {};
+        var simdSupported;
+        var threadsSupported;
+        var wasmModuleLoaded = false;
+        var wasmModuleLoadedCallbacks = [];
+
+        Module.onRuntimeInitialized = function () {
+            console.log("WASM Runtime initialized successfully");
+            wasmModuleLoaded = true;
+            updateTestStatus('wasm', 'ok');
+            for (var i = 0; i < wasmModuleLoadedCallbacks.length; i++) {
+                wasmModuleLoadedCallbacks[i]();
+            }
+        };
+
+        wasmFeatureDetect.simd().then((simdp) => {
+            simdSupported = simdp;
+            console.log("SIMD support detected:", simdp);
+            var detect_module_name = "demostration-basic";
+            wasmFeatureDetect.threads().then((threadp) => {
+                threadsSupported = threadp;
+                console.log("Threads support detected:", threadp);
+
+                if (simdSupported) {
+                    if (threadsSupported) {
+                        detect_module_name = "demostration-simd-threads";
+                    } else {
+                        detect_module_name = "demostration-simd";
+                    }
+                } else {
+                    if (threadsSupported) {
+                        detect_module_name = "demostration-threads";
+                    } else {
+                        detect_module_name = "demostration-basic";
+                    }
+                }
+
+                console.log("Loading WASM module:", detect_module_name);
+                updateTestStatus('wasmModule', 'pending', detect_module_name);
+
+                var nanodetwasm = "detect/" + detect_module_name + ".wasm";
+                var nanodetjs = "detect/" + detect_module_name + ".js";
+
+                fetch(nanodetwasm)
+                    .then((response) => {
+                        if (!response.ok) throw new Error(`Failed to load ${nanodetwasm}`);
+                        return response.arrayBuffer();
+                    })
+                    .then((buffer) => {
+                        Module.wasmBinary = buffer;
+                        var script = document.createElement("script");
+                        script.src = nanodetjs;
+                        script.onload = function () {
+                            console.log("WASM module loaded successfully");
+                            updateTestStatus('wasmModule', 'ok');
+                        };
+                        script.onerror = function() {
+                            console.error("Failed to load WASM JS file");
+                            updateTestStatus('wasmModule', 'error');
+                        };
+                        document.body.appendChild(script);
+                    })
+                    .catch(error => {
+                        console.error("WASM loading error:", error);
+                        updateTestStatus('wasmModule', 'error');
+                    });
+            });
+        });
+        
+        function updateTestStatus(component, status, extra = '') {
+            const element = document.getElementById(`status-${component}`);
+            if (element) {
+                element.className = `status-indicator status-${status}`;
+                const label = element.nextElementSibling;
+                if (label && extra) {
+                    label.textContent = label.textContent.split(':')[0] + ': ' + extra;
+                }
+            }
+        }
+    </script>
+    <script type="module" src="./run.js"></script>
+    <script src="./debug-fix.js"></script>
+</head>
+
+<body>
+    <!-- Test Panel -->
+    <div id="testPanel">
+        <h3>🧪 TEST PANEL</h3>
+        
+        <div class="test-section">
+            <h4>System Status</h4>
+            <div><span id="status-camera" class="status-indicator status-pending"></span> Camera Access</div>
+            <div><span id="status-wasm" class="status-indicator status-pending"></span> WASM Runtime</div>
+            <div><span id="status-wasmModule" class="status-indicator status-pending"></span> WASM Module</div>
+            <div><span id="status-audio" class="status-indicator status-pending"></span> Audio System</div>
+            <div><span id="status-detection" class="status-indicator status-pending"></span> Document Detection</div>
+        </div>
+        
+        <div class="test-section">
+            <h4>WASM Debug</h4>
+            <button class="test-button" onclick="testWasmInit()">Test WASM Init</button>
+            <button class="test-button" onclick="testDocumentAnalyser()">Test Document Analyser</button>
+            <button class="test-button" onclick="checkWasmStatus()">Check WASM Status</button>
+        </div>
+        
+        <div class="test-section">
+            <h4>Mobile Communication Test</h4>
+            <button class="test-button" onclick="testMobileCommunication('android')">Test Android</button>
+            <button class="test-button" onclick="testMobileCommunication('ios')">Test iOS</button>
+            <button class="test-button" onclick="testMobileCommunication('flutter')">Test Flutter</button>
+            <button class="test-button" onclick="testMobileCommunication('web')">Test Web</button>
+        </div>
+        
+        <div class="test-section">
+            <h4>Audio Test</h4>
+            <button class="test-button" onclick="testAudio('starting')">Starting</button>
+            <button class="test-button" onclick="testAudio('zoomInDocument')">Zoom In</button>
+            <button class="test-button" onclick="testAudio('centerDocument')">Center</button>
+            <button class="test-button" onclick="testAudio('analyzing')">Analyzing</button>
+        </div>
+        
+        <div class="test-section">
+            <h4>File Paths Test</h4>
+            <button class="test-button" onclick="testFilePaths()">Check All Paths</button>
+        </div>
+        
+        <div class="test-section">
+            <h4>Console Output</h4>
+            <div id="logOutput" style="max-height: 150px;"></div>
+            <button class="test-button" onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <section id="Liveness" class="invisible Liveness">
+            <div class="flexBox" id="faceAreaLiveness">
+                <div class="bgOverlay"></div>
+                <div id="markGuide" class="mark-guide invisible">
+                    <svg class="top-left" width="55" height="55" viewBox="0 0 55 55" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M27.3896 29.6047C27.3896 28.3587 28.4048 27.3665 29.6277 27.3665H54.756V0C24.5283 0 0 24.5052 0 54.756H27.3665V29.6278L27.3896 29.6047Z"/>
+                    </svg>
+                    <svg class="top-right" width="55" height="55" viewBox="0 0 55 55" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M27.1149 29.6278V54.756H54.0175C54.0175 24.5283 29.9276 0 0.189545 0V27.3665H24.8919C26.1168 27.3665 27.0922 28.3817 27.0922 29.6047L27.1149 29.6278Z"/>
+                    </svg>
+                    <svg class="bottom-left" width="55" height="55" viewBox="0 0 55 55" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M27.3665 25.3724V0.244141H0C0 30.4719 24.5052 55.0002 54.756 55.0002V27.6337H29.6277C28.3817 27.6337 27.3896 26.6185 27.3896 25.3955L27.3665 25.3724Z"/>
+                    </svg>
+                    <svg class="bottom-right" width="53" height="55" viewBox="0 0 53 55" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M26.3428 25.3955C26.3428 26.6415 25.3832 27.6337 24.2272 27.6337H0.474884V55.0002C29.0474 55.0002 52.2325 30.495 52.2325 0.244141H26.3646V25.3724L26.3428 25.3955Z"/>
+                    </svg>
+                </div>
+                <div id="trufFlag" class="trufFlag invisible">
+                    <span>validado por</span>
+                    <svg width="66" height="30" viewBox="0 0 66 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M44.332 24.1462C44.332 24.3906 44.1301 24.5926 43.8857 24.5926H40.1128C38.848 24.5926 36.68 24.0293 36.68 21.5318V10.3725H31.4936V22.1057C31.4936 26.123 33.8211 29.5664 38.2635 29.5664C40.5273 29.5664 42.6209 28.8437 44.332 27.6109V29.1732H49.5184V10.3725H44.332V24.1462Z"
+                            fill="#F2EFE8" />
+                        <path
+                            d="M65.9064 5.18639V0C60.178 0 55.5442 4.64437 55.5442 10.3622H51.6544V15.5486H55.5442V29.1735H60.7306V15.5486H64.6203V10.3622H60.7306V5.62214C60.7306 5.3777 60.9325 5.17576 61.1769 5.17576H65.917L65.9064 5.18639Z"
+                            fill="#F2EFE8" />
+                        <path
+                            d="M22.0449 15.4954V10.3727H16.8585V29.1734H22.0449V15.9949C22.0449 15.7504 22.2469 15.5485 22.4913 15.5485H29.1655V10.3621H27.2207C24.3618 10.3621 22.0343 12.6259 22.0343 15.4847L22.0449 15.4954Z"
+                            fill="#F2EFE8" />
+                        <path
+                            d="M9.36625 24.3056C9.18558 24.125 9.08992 23.753 9.08992 23.211V15.5589H3.90352V10.3725H0.0138168V15.5589H3.90352V23.0941C3.90352 24.9008 4.46689 26.3674 5.59344 27.494C6.71999 28.6205 8.23969 29.1838 10.1527 29.1838H14.3189V24.5926H10.5459C9.94014 24.5926 9.54692 24.4969 9.36625 24.3163V24.3056Z"
+                            fill="#F2EFE8" />
+                        <path
+                            d="M14.2766 15.5487V10.3623H9.53657C9.29213 10.3623 9.09015 10.1604 9.09015 9.91593V5.17591H3.90375C3.90375 10.9043 8.54813 15.5381 14.2659 15.5381L14.2766 15.5487Z"
+                            fill="#F2EFE8" />
+                        <path
+                            d="M62.9309 27.6963C62.9309 26.8461 63.5473 26.2084 64.4188 26.2084C65.2903 26.2084 65.9067 26.8142 65.9067 27.6963C65.9067 28.5359 65.3009 29.1842 64.4188 29.1842C63.5367 29.1842 62.9309 28.5784 62.9309 27.6963ZM65.5135 27.6963C65.5135 27.0587 65.0671 26.5804 64.4294 26.5804C63.8024 26.5804 63.3347 27.0374 63.3347 27.6963C63.3347 28.334 63.7811 28.8229 64.4294 28.8229C65.0777 28.8229 65.5135 28.3659 65.5135 27.6963ZM63.8448 28.3659V27.0161H64.5889C64.8758 27.0161 65.0671 27.1862 65.0671 27.42C65.0671 27.59 64.9608 27.7282 64.7907 27.7813C64.8758 27.8026 64.9396 27.8557 64.9715 27.9408L65.1096 28.3552H64.7695L64.6739 28.0152C64.6526 27.9514 64.6101 27.9195 64.5463 27.9195H64.1957V28.3552H63.8661L63.8448 28.3659ZM64.1744 27.6644H64.5889C64.6952 27.6644 64.7482 27.5794 64.7482 27.4944C64.7482 27.4094 64.6952 27.3244 64.5889 27.3244H64.1744V27.6751V27.6644Z"
+                            fill="#F2EFE8" />
+                    </svg>
+                </div>
+                <div class="validatePicture invisible" id="validadePicture">
+                    <div class="trufFlag top">
+                        <span>validado por</span>
+                        <svg width="66" height="30" viewBox="0 0 66 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M44.332 24.1462C44.332 24.3906 44.1301 24.5926 43.8857 24.5926H40.1128C38.848 24.5926 36.68 24.0293 36.68 21.5318V10.3725H31.4936V22.1057C31.4936 26.123 33.8211 29.5664 38.2635 29.5664C40.5273 29.5664 42.6209 28.8437 44.332 27.6109V29.1732H49.5184V10.3725H44.332V24.1462Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M65.9064 5.18639V0C60.178 0 55.5442 4.64437 55.5442 10.3622H51.6544V15.5486H55.5442V29.1735H60.7306V15.5486H64.6203V10.3622H60.7306V5.62214C60.7306 5.3777 60.9325 5.17576 61.1769 5.17576H65.917L65.9064 5.18639Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M22.0449 15.4954V10.3727H16.8585V29.1734H22.0449V15.9949C22.0449 15.7504 22.2469 15.5485 22.4913 15.5485H29.1655V10.3621H27.2207C24.3618 10.3621 22.0343 12.6259 22.0343 15.4847L22.0449 15.4954Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M9.36625 24.3056C9.18558 24.125 9.08992 23.753 9.08992 23.211V15.5589H3.90352V10.3725H0.0138168V15.5589H3.90352V23.0941C3.90352 24.9008 4.46689 26.3674 5.59344 27.494C6.71999 28.6205 8.23969 29.1838 10.1527 29.1838H14.3189V24.5926H10.5459C9.94014 24.5926 9.54692 24.4969 9.36625 24.3163V24.3056Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M14.2766 15.5487V10.3623H9.53657C9.29213 10.3623 9.09015 10.1604 9.09015 9.91593V5.17591H3.90375C3.90375 10.9043 8.54813 15.5381 14.2659 15.5381L14.2766 15.5487Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M62.9309 27.6963C62.9309 26.8461 63.5473 26.2084 64.4188 26.2084C65.2903 26.2084 65.9067 26.8142 65.9067 27.6963C65.9067 28.5359 65.3009 29.1842 64.4188 29.1842C63.5367 29.1842 62.9309 28.5784 62.9309 27.6963ZM65.5135 27.6963C65.5135 27.0587 65.0671 26.5804 64.4294 26.5804C63.8024 26.5804 63.3347 27.0374 63.3347 27.6963C63.3347 28.334 63.7811 28.8229 64.4294 28.8229C65.0777 28.8229 65.5135 28.3659 65.5135 27.6963ZM63.8448 28.3659V27.0161H64.5889C64.8758 27.0161 65.0671 27.1862 65.0671 27.42C65.0671 27.59 64.9608 27.7282 64.7907 27.7813C64.8758 27.8026 64.9396 27.8557 64.9715 27.9408L65.1096 28.3552H64.7695L64.6739 28.0152C64.6526 27.9514 64.6101 27.9195 64.5463 27.9195H64.1957V28.3552H63.8661L63.8448 28.3659ZM64.1744 27.6644H64.5889C64.6952 27.6644 64.7482 27.5794 64.7482 27.4944C64.7482 27.4094 64.6952 27.3244 64.5889 27.3244H64.1744V27.6751V27.6644Z"
+                                fill="#F2EFE8" />
+                        </svg>
+                    </div>
+                    <span class="btn-capture" id="textCapture"></span>
+                    <canvas id="canvasCapture"></canvas>
+                    <div class="buttonContainer">
+                        <button id="buttonCancel" class="button error">Tirar Outra</button>
+                        <button id="buttonOK" class="button">Usar Foto</button>
+                    </div>
+                </div>
+                <div class="loadingRequest invisible" id="loadingRequest">
+                    <div class="trufFlag top">
+                        <span>validado por</span>
+                        <svg width="66" height="30" viewBox="0 0 66 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M44.332 24.1462C44.332 24.3906 44.1301 24.5926 43.8857 24.5926H40.1128C38.848 24.5926 36.68 24.0293 36.68 21.5318V10.3725H31.4936V22.1057C31.4936 26.123 33.8211 29.5664 38.2635 29.5664C40.5273 29.5664 42.6209 28.8437 44.332 27.6109V29.1732H49.5184V10.3725H44.332V24.1462Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M65.9064 5.18639V0C60.178 0 55.5442 4.64437 55.5442 10.3622H51.6544V15.5486H55.5442V29.1735H60.7306V15.5486H64.6203V10.3622H60.7306V5.62214C60.7306 5.3777 60.9325 5.17576 61.1769 5.17576H65.917L65.9064 5.18639Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M22.0449 15.4954V10.3727H16.8585V29.1734H22.0449V15.9949C22.0449 15.7504 22.2469 15.5485 22.4913 15.5485H29.1655V10.3621H27.2207C24.3618 10.3621 22.0343 12.6259 22.0343 15.4847L22.0449 15.4954Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M9.36625 24.3056C9.18558 24.125 9.08992 23.753 9.08992 23.211V15.5589H3.90352V10.3725H0.0138168V15.5589H3.90352V23.0941C3.90352 24.9008 4.46689 26.3674 5.59344 27.494C6.71999 28.6205 8.23969 29.1838 10.1527 29.1838H14.3189V24.5926H10.5459C9.94014 24.5926 9.54692 24.4969 9.36625 24.3163V24.3056Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M14.2766 15.5487V10.3623H9.53657C9.29213 10.3623 9.09015 10.1604 9.09015 9.91593V5.17591H3.90375C3.90375 10.9043 8.54813 15.5381 14.2659 15.5381L14.2766 15.5487Z"
+                                fill="#F2EFE8" />
+                            <path
+                                d="M62.9309 27.6963C62.9309 26.8461 63.5473 26.2084 64.4188 26.2084C65.2903 26.2084 65.9067 26.8142 65.9067 27.6963C65.9067 28.5359 65.3009 29.1842 64.4188 29.1842C63.5367 29.1842 62.9309 28.5784 62.9309 27.6963ZM65.5135 27.6963C65.5135 27.0587 65.0671 26.5804 64.4294 26.5804C63.8024 26.5804 63.3347 27.0374 63.3347 27.6963C63.3347 28.334 63.7811 28.8229 64.4294 28.8229C65.0777 28.8229 65.5135 28.3659 65.5135 27.6963ZM63.8448 28.3659V27.0161H64.5889C64.8758 27.0161 65.0671 27.1862 65.0671 27.42C65.0671 27.59 64.9608 27.7282 64.7907 27.7813C64.8758 27.8026 64.9396 27.8557 64.9715 27.9408L65.1096 28.3552H64.7695L64.6739 28.0152C64.6526 27.9514 64.6101 27.9195 64.5463 27.9195H64.1957V28.3552H63.8661L63.8448 28.3659ZM64.1744 27.6644H64.5889C64.6952 27.6644 64.7482 27.5794 64.7482 27.4944C64.7482 27.4094 64.6952 27.3244 64.5889 27.3244H64.1744V27.6751V27.6644Z"
+                                fill="#F2EFE8" />
+                        </svg>
+                    </div>
+                    <div class="textHelpRequest">
+                        <span>Processando...</span>
+                    </div>
+                </div>
+                <div class="frameCapture" id="frameCapture">
+                    <div class="countdown" id="countdown"></div>
+                </div>
+                <div id="liveView" class="videoView">
+                    <div class="video-container" id="video-container">
+                        <video id="video" autoplay playsinline class="videoBox"></video>
+                        <canvas id="box-draw" class="videoBox" style="position: absolute; top: 0; left: 0;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Test functions
+        function testMobileCommunication(platform) {
+            console.log(`Testing ${platform} communication...`);
+            
+            // Simulate mobile interface based on platform
+            const testData = {
+                success: true,
+                testMode: true,
+                platform: platform,
+                documentImages: [{
+                    base64: "dGVzdCBpbWFnZSBkYXRh", // "test image data" in base64
+                    dtGeracao: Date.now()
+                }],
+                timestamp: new Date().toISOString(),
+                message: `Test message from ${platform} simulation`
+            };
+            
+            // Simulate the mobile interfaces temporarily
+            if (platform === 'android') {
+                window.AndroidInterface = {
+                    sendMessageToAndroid: (message, token) => {
+                        console.log(`Android received:`, message);
+                        alert(`Android Interface Test:\n${JSON.stringify(message, null, 2)}`);
+                    }
+                };
+            } else if (platform === 'ios') {
+                window.webkit = {
+                    messageHandlers: {
+                        messageChannel: {
+                            postMessage: (message) => {
+                                console.log(`iOS received:`, message);
+                                alert(`iOS Interface Test:\n${JSON.stringify(message, null, 2)}`);
+                            }
+                        }
+                    }
+                };
+            } else if (platform === 'flutter') {
+                window.flutter_inappwebview = {
+                    callHandler: (handler, message) => {
+                        console.log(`Flutter received via ${handler}:`, message);
+                        alert(`Flutter Interface Test:\n${JSON.stringify(message, null, 2)}`);
+                    }
+                };
+            }
+            
+            // Test the sendMessage function
+            if (typeof sendMessage === 'function') {
+                sendMessage(testData);
+            } else {
+                console.error('sendMessage function not available');
+            }
+        }
+        
+        function testAudio(audioKey) {
+            const audioPath = window.config.audioPaths[audioKey];
+            if (audioPath) {
+                console.log(`Testing audio: ${audioKey} -> ${audioPath}`);
+                const audio = new Audio(audioPath);
+                audio.play()
+                    .then(() => {
+                        console.log(`Audio ${audioKey} played successfully`);
+                        updateTestStatus('audio', 'ok');
+                    })
+                    .catch(error => {
+                        console.error(`Audio ${audioKey} failed:`, error);
+                        updateTestStatus('audio', 'error');
+                    });
+            } else {
+                console.error(`Audio key ${audioKey} not found in config`);
+            }
+        }
+        
+        async function testFilePaths() {
+            console.log('Testing file paths...');
+            const pathsToTest = [
+                './css/style.css',
+                './detect/wasm-features-detect.js',
+                './flow/flowdoc.js',
+                './audios/iniciando_captura.mp3',
+                './favicon.ico'
+            ];
+            
+            for (const path of pathsToTest) {
+                try {
+                    const response = await fetch(path, { method: 'HEAD' });
+                    console.log(`✅ ${path}: ${response.status}`);
+                } catch (error) {
+                    console.error(`❌ ${path}: ${error.message}`);
+                }
+            }
+        }
+        
+        function clearLog() {
+            window.testLog = [];
+            const logOutput = document.getElementById('logOutput');
+            if (logOutput) {
+                logOutput.textContent = '';
+            }
+        }
+        
+        // Monitor camera access
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(() => {
+                    console.log('Camera access granted');
+                    updateTestStatus('camera', 'ok');
+                })
+                .catch(error => {
+                    console.error('Camera access denied:', error);
+                    updateTestStatus('camera', 'error');
+                });
+        }
+        
+        // Listen for custom events from the main app
+        window.addEventListener('documentDetected', () => {
+            updateTestStatus('detection', 'ok');
+        });
+        
+        window.addEventListener('documentCaptured', () => {
+            console.log('Document capture completed in test mode');
+        });
+        
+        // WASM Debug Functions
+        function checkWasmStatus() {
+            console.log('=== WASM Status Check ===');
+            console.log('wasmModuleLoaded:', typeof wasmModuleLoaded !== 'undefined' ? wasmModuleLoaded : 'undefined');
+            console.log('flowDocInitialized:', typeof window.flowDocInitialized !== 'undefined' ? window.flowDocInitialized : 'undefined');
+            console.log('Module object:', typeof Module !== 'undefined' ? 'defined' : 'undefined');
+            console.log('document_analyser function:', typeof document_analyser !== 'undefined' ? 'defined' : 'undefined');
+            
+            // Check if flowdoc module is imported
+            import('./flow/flowdoc.js')
+                .then(module => {
+                    console.log('FlowDoc module imported successfully:', module);
+                    console.log('document_analyser in module:', typeof module.document_analyser);
+                })
+                .catch(error => {
+                    console.error('Failed to import FlowDoc module:', error);
+                });
+        }
+        
+        async function testWasmInit() {
+            console.log('=== Testing WASM Initialization ===');
+            try {
+                // Try to re-initialize if needed
+                const { default: init } = await import('./flow/flowdoc.js');
+                await init();
+                console.log('WASM initialization successful');
+            } catch (error) {
+                console.error('WASM initialization failed:', error);
+            }
+        }
+        
+        function testDocumentAnalyser() {
+            console.log('=== Testing document_analyser Function ===');
+            try {
+                // Try to import and test the function
+                import('./flow/flowdoc.js')
+                    .then(module => {
+                        if (typeof module.document_analyser === 'function') {
+                            console.log('document_analyser function is available');
+                            // Try a safe test call (this might still fail if WASM not initialized)
+                            try {
+                                const result = module.document_analyser(null, false);
+                                console.log('document_analyser test result:', result);
+                            } catch (error) {
+                                console.error('document_analyser call failed:', error);
+                            }
+                        } else {
+                            console.error('document_analyser function is not available in module');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Failed to import flowdoc module:', error);
+                    });
+            } catch (error) {
+                console.error('Error testing document_analyser:', error);
+            }
+        }
+    </script>
+</body>
+
+</html> 
